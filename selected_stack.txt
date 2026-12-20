@@ -1,0 +1,76 @@
+=== ANDROID (client) ===
+Platform        - Android
+Language        - Kotlin
+UI              - Jetpack Compose
+Navigation      - Navigation Compose
+HTTP client     - Retrofit + OkHttp (+ URL & header switching interceptor)
+Realtime        - OkHttp WebSocket (JSON + one-time ws-ticket)
+JSON            - kotlinx.serialization (converter-kotlinx-serialization)
+Google login    - Credential Manager (Google Sign-In, Web Client ID)
+Token storage   - DataStore + Tink / EncryptedSharedPreferences
+Geolocation     - FusedLocationProvider
+Music player    - Media3 / ExoPlayer + MediaSessionService (background)
+DI              - Koin
+Server config   - Dynamic backend URL in settings (V.5, HTTP for dev)
+Client headers  - X-Platform, X-Device, X-App-Version (audit logs V.6)
+Local DB        - Room (cache + action queue)              [+] Offline
+Background sync - WorkManager                              [+] Offline
+Offline audio   - Media3 SimpleCache / Downloads           [+] Offline
+iBeacon scan    - AltBeacon (scan only)                    [+] IoT
+Notifications   - NotificationManager (local)              [+] IoT
+Architecture    - MVVM (ViewModel + Repository)
+
+=== WEB CLIENT [+] Multi-platform ===
+Language        - TypeScript
+Framework       - React + Vite
+Styling         - Tailwind CSS (responsive)
+Data fetching   - TanStack Query + fetch
+Realtime        - Native WebSocket (JSON + ws-ticket + reconnect)
+Google login    - Google Identity Services
+Audio           - HTML5 <audio> (relative track paths)
+Geolocation     - Browser Geolocation API
+
+=== BACKEND ===
+Language        - Kotlin (JVM 21, Gradle Kotlin DSL, Virtual Threads)
+Framework       - Spring Boot
+API             - Spring Web (MVC, REST + JSON) + Jackson (jackson-module-kotlin)
+Validation      - Jakarta Validation (@Valid)
+ORM & DB        - Spring Data JPA (Hibernate, open-in-view=false) + Flyway
+API docs        - springdoc-openapi (Swagger / OpenAPI 3)
+Auth            - Spring Security (stateless JWT, rotation/blacklist) + google-api-client + spring-boot-starter-mail
+Realtime        - Spring WebSocket (TextWebSocketHandler, JSON without STOMP) + Redis Pub/Sub
+WS Auth         - One-time short-lived ws-ticket in Redis (no JWT in URL)
+Brute-force     - Bucket4j + Redis (rate limit) + login attempt counter + Nginx limit_req
+CORS            - Spring Security CorsConfigurationSource [+] for web client
+Background jobs - @Async / @Scheduled inside Spring Boot (no Celery)
+Audit logging   - OncePerRequestFilter -> audit_logs (Platform, Device, App Version)
+Domain core     - User (3 privacy levels), Friendship, Device, Event, Playlist, License
+Geo/Time checks - Haversine (lat/lon/radius) + dynamic UTC time in SQL/service
+Concurrency     - Track Vote: UNIQUE + PESSIMISTIC_WRITE; Playlist: LexoRank / @Version -> 409
+Subscriptions   - Subscription entity + @PreAuthorize [+]
+Sync            - @Version, updated_at, idempotency_key, 409 on conflict [+] Offline
+
+=== DATA & INFRASTRUCTURE ===
+Database        - PostgreSQL
+Cache/PubSub    - Redis (rate limit, ws-ticket, WS Pub/Sub)
+DB Admin UI     - Adminer (in dev Docker Compose instead of Django Admin)
+Reverse proxy   - Nginx (audio with Range/206, static files, web build)
+Mail (dev)      - Mailpit in Docker Compose
+Mail (prod)     - SMTP (Gmail / Brevo)
+Seed data       - ApplicationRunner (dev profile) / make seed
+Infrastructure  - Docker Compose + Makefile
+CI              - GitHub Actions (tests on every PR)
+Secrets         - .env (in .gitignore) + .env.example
+
+=== MUSIC ===
+Music source    - Folder with CC0/CC-BY tracks (served by Nginx, relative paths)
+Track catalog   - Track(title, artist, audioPath) + JPA search (ILIKE / pg_trgm)
+
+=== TESTS ===
+Unit/API tests  - JUnit 5 + MockK + Spring Boot Test + Testcontainers (Postgres + Redis)
+Concurrency     - Multi-threaded integration tests for Vote and Playlist move
+Load testing    - k6 (REST + WebSocket across all 3 services)
+
+=== SERVICES ===
+Services        - Playlist Editor + Track Vote + Control Delegation
+Bonuses         - Web, iBeacon, Free/Paid, Offline (strictly after perfect mandatory)
