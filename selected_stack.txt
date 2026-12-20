@@ -31,8 +31,8 @@ Audio           - HTML5 <audio> (relative track paths)
 Geolocation     - Browser Geolocation API
 
 === BACKEND ===
-Language        - Kotlin (JVM 21, Gradle Kotlin DSL, Virtual Threads)
-Framework       - Spring Boot
+Language        - Kotlin (1.9.25, JVM 21, Gradle 8.14 Kotlin DSL, Virtual Threads)
+Framework       - Spring Boot 3.5.x
 API             - Spring Web (MVC, REST + JSON) + Jackson (jackson-module-kotlin)
 Validation      - Jakarta Validation (@Valid)
 ORM & DB        - Spring Data JPA (Hibernate, open-in-view=false) + Flyway
@@ -58,7 +58,7 @@ Reverse proxy   - Nginx (audio with Range/206, static files, web build)
 Mail (dev)      - Mailpit in Docker Compose
 Mail (prod)     - SMTP (Gmail / Brevo)
 Seed data       - ApplicationRunner (dev profile) / make seed
-Infrastructure  - Docker Compose + Makefile
+Infrastructure  - Docker/Podman Compose + Makefile + VS Code Dev Container (.devcontainer)
 CI              - GitHub Actions (tests on every PR)
 Secrets         - .env (in .gitignore) + .env.example
 

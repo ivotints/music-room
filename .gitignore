@@ -1,0 +1,43 @@
+.env
+.env.*
+!.env.example
+
+# Keystores & signing secrets (Android)
+*.jks
+*.keystore
+google-services.json
+local.properties
+
+# Gradle / JVM / Kotlin
+.gradle/
+build/
+out/
+*.class
+*.jar
+!**/gradle-wrapper.jar
+
+# IDEs & editors
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.DS_Store
+
+# Android
+android/.cxx/
+android/captures/
+android/**/build/
+
+# Web (Node / Vite)
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Local media files (store CC0/CC-BY audio locally or fetch via script)
+media/tracks/*
+!media/tracks/.gitkeep
+
+# Logs & temp
+*.log
+tmp/

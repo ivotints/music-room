@@ -1,0 +1,40 @@
+{
+  "name": "Music Room Dev Environment (Kotlin + Spring Boot + Node + k6)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": true,
+  "mounts": [
+    "source=musicroom-gradle-cache,target=/home/dev/.gradle,type=volume",
+    "source=musicroom-npm-cache,target=/home/dev/.npm,type=volume"
+  ],
+  "runArgs": [
+    "--add-host=host.docker.internal:host-gateway"
+  ],
+  "forwardPorts": [8080, 5173, 5432, 6379, 8025, 8081],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "fwcd.kotlin",
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack",
+        "vscjava.vscode-gradle",
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "ms-azuretools.vscode-docker",
+        "humao.rest-client",
+        "editorconfig.editorconfig"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "java.import.gradle.enabled": true,
+        "files.eol": "\n"
+      }
+    }
+  },
+  "postCreateCommand": "bash -c 'java -version && gradle --version | head -n 3 && node -v && k6 version'"
+}
