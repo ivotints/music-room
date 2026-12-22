@@ -1,14 +1,13 @@
 # Multi-stage build using official Gradle image (no committed gradle-wrapper.jar required)
 FROM gradle:8.14-jdk21 AS builder
 WORKDIR /app
+ENV GRADLE_USER_HOME=/root/.gradle
 
-# Cache dependencies layer first
 COPY settings.gradle.kts build.gradle.kts ./
-RUN gradle --no-daemon dependencies || true
-
-# Build application jar
 COPY src ./src
-RUN gradle --no-daemon bootJar -x test
+
+# Persistent Gradle cache mount avoids re-downloading dependencies on every rebuild
+RUN --mount=type=cache,target=/root/.gradle gradle --no-daemon bootJar -x test
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 RUN addgroup -S app && adduser -S app -G app

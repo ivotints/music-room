@@ -11,6 +11,7 @@ local.properties
 # Gradle / JVM / Kotlin
 .gradle/
 build/
+bin/
 out/
 *.class
 *.jar
