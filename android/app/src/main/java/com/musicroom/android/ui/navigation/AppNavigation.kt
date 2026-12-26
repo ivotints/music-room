@@ -1,14 +1,42 @@
 package com.musicroom.android.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.musicroom.android.ui.auth.AuthViewModel
+import com.musicroom.android.ui.auth.LoginScreen
+import com.musicroom.android.ui.home.HomeScreen
 import com.musicroom.android.ui.settings.SettingsScreen
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun AppNavigation() {
-    NavHost(rememberNavController(), startDestination = "settings") {
-        composable("settings") { SettingsScreen() }
+    val navController = rememberNavController()
+    val authViewModel: AuthViewModel = koinViewModel()
+    val state = authViewModel.state
+
+    LaunchedEffect(state.isCheckingSession, state.isLoggedIn) {
+        if (!state.isCheckingSession) {
+            val destination = if (state.isLoggedIn) "home" else "login"
+            navController.navigate(destination) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    NavHost(navController, startDestination = "login") {
+        composable("login") {
+            LoginScreen(
+                viewModel = authViewModel,
+                onSettings = { navController.navigate("settings") },
+            )
+        }
+        composable("home") { HomeScreen(authViewModel) }
+        composable("settings") {
+            SettingsScreen(onBack = navController::popBackStack)
+        }
     }
 }

@@ -3,6 +3,7 @@ package com.musicroom.android
 import android.app.Application
 import com.musicroom.android.data.local.SettingsStore
 import com.musicroom.android.data.remote.networkModule
+import com.musicroom.android.ui.auth.AuthViewModel
 import com.musicroom.android.ui.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -18,6 +19,7 @@ class MusicRoomApp : Application() {
             modules(
                 module {
                     singleOf(::SettingsStore)
+                    viewModelOf(::AuthViewModel)
                     viewModelOf(::SettingsViewModel)
                 },
                 networkModule

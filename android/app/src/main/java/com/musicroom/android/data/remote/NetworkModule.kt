@@ -38,4 +38,7 @@ private fun createRetrofit(context: Context, settings: SettingsStore, tokens: To
 val networkModule = module {
     singleOf(::TokenStore)
     single { createRetrofit(androidContext(), get(), get()) }
+    single { get<Retrofit>().create(AuthApi::class.java) }
+    singleOf(::GoogleSignInManager)
+    singleOf(::AuthRepository)
 }

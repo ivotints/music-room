@@ -9,9 +9,45 @@ import retrofit2.http.POST
 data class RefreshRequest(val refreshToken: String)
 
 @Serializable
-data class TokensResponse(val accessToken: String, val refreshToken: String)
+data class LoginRequest(
+    val email: String,
+    val password: String,
+)
+
+@Serializable
+data class GoogleRequest(val idToken: String)
+
+@Serializable
+data class AuthTokensResponse(
+    val accessToken: String,
+    val refreshToken: String,
+    val tokenType: String,
+    val expiresInSeconds: Long,
+    val user: AuthUserSummary,
+)
+
+@Serializable
+data class AuthUserSummary(
+    val id: String,
+    val email: String,
+    val displayName: String,
+    val emailVerified: Boolean,
+    val linkedProviders: List<String>,
+)
+
+@Serializable
+data class MessageResponse(val message: String)
 
 interface AuthApi {
+    @POST("api/v1/auth/login")
+    suspend fun login(@Body body: LoginRequest): AuthTokensResponse
+
+    @POST("api/v1/auth/google")
+    suspend fun google(@Body body: GoogleRequest): AuthTokensResponse
+
     @POST("api/v1/auth/refresh")
-    fun refresh(@Body body: RefreshRequest): Call<TokensResponse>
+    fun refresh(@Body body: RefreshRequest): Call<AuthTokensResponse>
+
+    @POST("api/v1/auth/logout")
+    suspend fun logout(@Body body: RefreshRequest): MessageResponse
 }

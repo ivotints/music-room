@@ -9,7 +9,10 @@ import com.musicroom.android.data.local.SettingsStore
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel = koinViewModel(),
+    onBack: () -> Unit = {},
+) {
     Scaffold { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
@@ -29,6 +32,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
             }
             Button(onClick = viewModel::save) { Text("Сохранить") }
             Text(viewModel.message)
+            OutlinedButton(onClick = onBack) { Text("Назад") }
         }
     }
 }
