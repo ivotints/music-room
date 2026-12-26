@@ -1,0 +1,23 @@
+package com.musicroom.android
+
+import android.app.Application
+import com.musicroom.android.data.local.SettingsStore
+import com.musicroom.android.ui.settings.SettingsViewModel
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
+
+class MusicRoomApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        startKoin {
+            androidContext(this@MusicRoomApp)
+            modules(module {
+                singleOf(::SettingsStore)
+                viewModelOf(::SettingsViewModel)
+            })
+        }
+    }
+}
