@@ -2,6 +2,7 @@ package com.musicroom.android
 
 import android.app.Application
 import com.musicroom.android.data.local.SettingsStore
+import com.musicroom.android.data.remote.networkModule
 import com.musicroom.android.ui.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -14,10 +15,13 @@ class MusicRoomApp : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@MusicRoomApp)
-            modules(module {
-                singleOf(::SettingsStore)
-                viewModelOf(::SettingsViewModel)
-            })
+            modules(
+                module {
+                    singleOf(::SettingsStore)
+                    viewModelOf(::SettingsViewModel)
+                },
+                networkModule
+            )
         }
     }
 }

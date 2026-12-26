@@ -1,0 +1,41 @@
+package com.musicroom.android.data.remote
+
+import android.content.Context
+import com.musicroom.android.data.local.SettingsStore
+import com.musicroom.android.data.local.TokenStore
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+private fun retrofit(client: OkHttpClient): Retrofit {
+    val json = Json { ignoreUnknownKeys = true }
+    return Retrofit.Builder()
+        .baseUrl("http://localhost/") // заменяется в BaseUrlInterceptor
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+}
+
+private fun createRetrofit(context: Context, settings: SettingsStore, tokens: TokenStore): Retrofit {
+    val plain = OkHttpClient.Builder()
+        .addInterceptor(BaseUrlInterceptor(settings))
+        .addInterceptor(HeadersInterceptor(context))
+        .build()
+    val refreshApi = retrofit(plain).create(AuthApi::class.java)
+
+    val authorized = plain.newBuilder()
+        .addInterceptor(JwtInterceptor(tokens))
+        .authenticator(TokenAuthenticator(tokens, refreshApi))
+        .build()
+    return retrofit(authorized)
+}
+
+val networkModule = module {
+    singleOf(::TokenStore)
+    single { createRetrofit(androidContext(), get(), get()) }
+}
