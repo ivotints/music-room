@@ -15,7 +15,10 @@ import androidx.compose.ui.unit.dp
 import com.musicroom.android.ui.auth.AuthViewModel
 
 @Composable
-fun HomeScreen(viewModel: AuthViewModel) {
+fun HomeScreen(
+    viewModel: AuthViewModel,
+    onProfile: () -> Unit,
+) {
     val state = viewModel.state
 
     Scaffold { padding ->
@@ -33,6 +36,9 @@ fun HomeScreen(viewModel: AuthViewModel) {
             if (state.isLoading) {
                 CircularProgressIndicator()
             } else {
+                Button(onClick = onProfile) {
+                    Text("Profile")
+                }
                 Button(onClick = viewModel::logout) {
                     Text("Sign out")
                 }

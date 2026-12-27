@@ -13,7 +13,10 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 private fun retrofit(client: OkHttpClient): Retrofit {
-    val json = Json { ignoreUnknownKeys = true }
+    val json = Json {
+        ignoreUnknownKeys = true
+        explicitNulls = true
+    }
     return Retrofit.Builder()
         .baseUrl("http://localhost/") // Replaced by BaseUrlInterceptor
         .client(client)
@@ -39,6 +42,8 @@ val networkModule = module {
     singleOf(::TokenStore)
     single { createRetrofit(androidContext(), get(), get()) }
     single { get<Retrofit>().create(AuthApi::class.java) }
+    single { get<Retrofit>().create(ProfileApi::class.java) }
     singleOf(::GoogleSignInManager)
     singleOf(::AuthRepository)
+    singleOf(::ProfileRepository)
 }

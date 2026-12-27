@@ -8,6 +8,7 @@ import androidx.navigation.compose.rememberNavController
 import com.musicroom.android.ui.auth.AuthViewModel
 import com.musicroom.android.ui.auth.LoginScreen
 import com.musicroom.android.ui.home.HomeScreen
+import com.musicroom.android.ui.profile.ProfileScreen
 import com.musicroom.android.ui.settings.SettingsScreen
 import org.koin.androidx.compose.koinViewModel
 
@@ -34,7 +35,15 @@ fun AppNavigation() {
                 onSettings = { navController.navigate("settings") },
             )
         }
-        composable("home") { HomeScreen(authViewModel) }
+        composable("home") {
+            HomeScreen(
+                viewModel = authViewModel,
+                onProfile = { navController.navigate("profile") },
+            )
+        }
+        composable("profile") {
+            ProfileScreen(onBack = navController::popBackStack)
+        }
         composable("settings") {
             SettingsScreen(onBack = navController::popBackStack)
         }
