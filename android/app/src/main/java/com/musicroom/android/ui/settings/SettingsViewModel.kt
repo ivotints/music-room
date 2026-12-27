@@ -26,12 +26,12 @@ class SettingsViewModel(private val store: SettingsStore) : ViewModel() {
     fun save() {
         val value = url.trim()
         if (value.toHttpUrlOrNull() == null) {
-            message = "Неверный адрес"
+            message = "Invalid URL"
             return
         }
         viewModelScope.launch {
             store.saveBackendUrl(value)
-            message = "Сохранено"
+            message = "Saved"
         }
     }
 }

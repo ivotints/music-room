@@ -15,7 +15,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 private fun retrofit(client: OkHttpClient): Retrofit {
     val json = Json { ignoreUnknownKeys = true }
     return Retrofit.Builder()
-        .baseUrl("http://localhost/") // заменяется в BaseUrlInterceptor
+        .baseUrl("http://localhost/") // Replaced by BaseUrlInterceptor
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()

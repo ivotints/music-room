@@ -15,7 +15,7 @@ class TokenAuthenticator(
         val sent = response.request.header("Authorization") ?: return null
         if (response.priorResponse != null) return null
 
-        // Только один refresh за раз: повторное использование токена отзывает сессию
+        // Refresh only once at a time; reusing the token revokes the session
         return synchronized(this) {
             val current = runBlocking { tokens.accessToken() } ?: return null
             if (sent != "Bearer $current") return response.request.withToken(current)

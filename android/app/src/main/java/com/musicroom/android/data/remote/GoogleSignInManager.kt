@@ -12,7 +12,7 @@ class GoogleSignInManager {
     suspend fun signIn(activity: Activity): String {
         val clientId = BuildConfig.GOOGLE_WEB_CLIENT_ID
         if (clientId.isBlank()) {
-            throw IllegalStateException("Google Web Client ID не настроен")
+            throw IllegalStateException("Google Web Client ID is not configured")
         }
 
         val option = GetGoogleIdOption.Builder()
@@ -27,14 +27,14 @@ class GoogleSignInManager {
                 .getCredential(activity, request)
                 .credential
         } catch (exception: GetCredentialException) {
-            throw IllegalStateException("Не удалось открыть вход через Google", exception)
+            throw IllegalStateException("Unable to open Google sign-in", exception)
         }
 
         if (
             credential !is androidx.credentials.CustomCredential ||
             credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
         ) {
-            throw IllegalStateException("Google не вернул ID token")
+            throw IllegalStateException("Google did not return an ID token")
         }
 
         return GoogleIdTokenCredential.createFrom(credential.data).idToken

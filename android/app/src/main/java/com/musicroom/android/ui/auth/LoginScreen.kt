@@ -35,7 +35,7 @@ fun LoginScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Вход в Music Room", style = MaterialTheme.typography.headlineMedium)
+            Text("Sign in to Music Room", style = MaterialTheme.typography.headlineMedium)
             OutlinedTextField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
@@ -46,7 +46,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.password,
                 onValueChange = viewModel::onPasswordChange,
-                label = { Text("Пароль") },
+                label = { Text("Password") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
@@ -61,7 +61,7 @@ fun LoginScreen(
                     onClick = viewModel::login,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Войти")
+                    Text("Sign in")
                 }
             }
             OutlinedButton(
@@ -71,13 +71,13 @@ fun LoginScreen(
                 enabled = activity != null && !state.isLoading,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Войти через Google")
+                Text("Sign in with Google")
             }
             OutlinedButton(
                 onClick = onSettings,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Настройки Backend URL")
+                Text("Backend URL Settings")
             }
         }
     }

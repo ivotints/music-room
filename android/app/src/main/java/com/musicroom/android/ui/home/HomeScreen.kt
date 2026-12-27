@@ -26,7 +26,7 @@ fun HomeScreen(viewModel: AuthViewModel) {
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Вы вошли в Music Room", style = MaterialTheme.typography.headlineMedium)
+            Text("You are signed in to Music Room", style = MaterialTheme.typography.headlineMedium)
             if (state.error.isNotBlank()) {
                 Text(state.error, color = MaterialTheme.colorScheme.error)
             }
@@ -34,7 +34,7 @@ fun HomeScreen(viewModel: AuthViewModel) {
                 CircularProgressIndicator()
             } else {
                 Button(onClick = viewModel::logout) {
-                    Text("Выйти")
+                    Text("Sign out")
                 }
             }
         }

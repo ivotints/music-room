@@ -18,7 +18,7 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Настройки", style = MaterialTheme.typography.headlineMedium)
+            Text("Settings", style = MaterialTheme.typography.headlineMedium)
             OutlinedTextField(
                 value = viewModel.url,
                 onValueChange = viewModel::onUrlChange,
@@ -30,9 +30,9 @@ fun SettingsScreen(
                 OutlinedButton({ viewModel.onUrlChange(SettingsStore.EMULATOR_URL) }) { Text("Emulator") }
                 OutlinedButton({ viewModel.onUrlChange(SettingsStore.PHONE_URL) }) { Text("Phone") }
             }
-            Button(onClick = viewModel::save) { Text("Сохранить") }
+            Button(onClick = viewModel::save) { Text("Save") }
             Text(viewModel.message)
-            OutlinedButton(onClick = onBack) { Text("Назад") }
+            OutlinedButton(onClick = onBack) { Text("Back") }
         }
     }
 }

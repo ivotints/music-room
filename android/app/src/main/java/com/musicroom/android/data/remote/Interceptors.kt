@@ -14,7 +14,7 @@ import okhttp3.Response
 class BaseUrlInterceptor(private val settings: SettingsStore) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val base = runBlocking { settings.backendUrl.first() }.toHttpUrlOrNull()
-            ?: throw IOException("Неверный Backend URL")
+            ?: throw IOException("Invalid Backend URL")
         val url = chain.request().url.newBuilder()
             .scheme(base.scheme).host(base.host).port(base.port).build()
         return chain.proceed(chain.request().newBuilder().url(url).build())

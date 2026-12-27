@@ -41,7 +41,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 
     fun login() {
         if (state.email.isBlank() || state.password.isBlank()) {
-            state = state.copy(error = "Введите email и пароль")
+            state = state.copy(error = "Enter email and password")
             return
         }
 
@@ -53,7 +53,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             } catch (exception: Exception) {
                 state = state.copy(
                     isLoading = false,
-                    error = exception.message ?: "Не удалось войти",
+                    error = exception.message ?: "Unable to sign in",
                 )
             }
         }
@@ -73,7 +73,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
                 state = state.copy(
                     isLoading = false,
                     isLoggedIn = false,
-                    error = exception.message ?: "Не удалось выйти",
+                    error = exception.message ?: "Unable to sign out",
                 )
             }
         }
@@ -88,7 +88,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             } catch (exception: Exception) {
                 state = state.copy(
                     isLoading = false,
-                    error = exception.message ?: "Не удалось войти через Google",
+                    error = exception.message ?: "Unable to sign in with Google",
                 )
             }
         }
