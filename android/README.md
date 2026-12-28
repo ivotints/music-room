@@ -19,9 +19,9 @@ Always send headers on every API request (V.6):
 - Each Android developer shares their debug SHA-1 fingerprint to register in Google Cloud Console.
 - Pass the **Web OAuth 2.0 Client ID** as `serverClientId` so the backend can verify the ID token.
 
-## Android API Contract — Profile
+## Android API Contract — Profile, Friends, and Devices
 
-The Android profile screen expects the following endpoints. They are **not implemented in the backend yet**.
+The Android client uses the following endpoints.
 
 ### Base URL
 
@@ -38,7 +38,9 @@ X-Device: <Build.MANUFACTURER> <Build.MODEL>
 X-App-Version: <versionName>
 ```
 
-### Get current profile
+### Profile
+
+#### Get current profile
 
 ```text
 GET /api/v1/me
@@ -65,7 +67,7 @@ Expected response (`200 OK`):
 
 Nullable fields: `publicBio`, `avatarUrl`, `friendsInfo`, and `privateInfo`.
 
-### Update current profile
+#### Update current profile
 
 ```text
 PATCH /api/v1/me
@@ -88,6 +90,89 @@ Request body:
 Expected response (`200 OK`): the same profile object as `GET /api/v1/me`.
 
 The Android client sends `null` for empty optional fields and sends `musicPreferences` as a list of unique strings.
+
+#### Get another user's privacy-filtered profile
+
+```text
+GET /api/v1/users/{id}
+```
+
+- Owner: receives the complete profile.
+- Accepted friend: receives public fields plus `friendsInfo`.
+- Other user: receives only public fields.
+- `email`, `emailVerified`, `friendsInfo`, and `privateInfo` may be `null`.
+
+### Friends
+
+```text
+GET    /api/v1/friends
+GET    /api/v1/friends/requests
+POST   /api/v1/friends/requests/{userId}
+POST   /api/v1/friends/requests/{friendshipId}/accept
+POST   /api/v1/friends/requests/{friendshipId}/reject
+DELETE /api/v1/friends/{userId}
+```
+
+Friendship response:
+
+```json
+{
+  "id": "uuid",
+  "status": "PENDING",
+  "requester": {
+    "id": "uuid",
+    "displayName": "User",
+    "avatarUrl": null
+  },
+  "addressee": {
+    "id": "uuid",
+    "displayName": "Other User",
+    "avatarUrl": null
+  },
+  "createdAt": "2026-12-27T12:00:00Z",
+  "updatedAt": "2026-12-27T12:00:00Z"
+}
+```
+
+Statuses: `PENDING`, `ACCEPTED`, `REJECTED`.
+
+### Devices
+
+```text
+GET    /api/v1/devices
+POST   /api/v1/devices
+PATCH  /api/v1/devices/{id}
+DELETE /api/v1/devices/{id}
+```
+
+Register/update request:
+
+```json
+{
+  "clientDeviceId": "android-device-id",
+  "name": "Pixel 8",
+  "platform": "Android",
+  "appVersion": "1.0"
+}
+```
+
+`POST /api/v1/devices` is an upsert: the same `clientDeviceId` updates the existing device and `lastSeenAt`.
+
+`PATCH /api/v1/devices/{id}` accepts optional `name`, `platform`, and `appVersion`.
+
+Device response:
+
+```json
+{
+  "id": "uuid",
+  "clientDeviceId": "android-device-id",
+  "name": "Pixel 8",
+  "platform": "Android",
+  "appVersion": "1.0",
+  "lastSeenAt": "2026-12-27T12:00:00Z",
+  "createdAt": "2026-12-27T12:00:00Z"
+}
+```
 
 ## Planned Stack
 - Jetpack Compose + Navigation Compose + MVVM + Koin

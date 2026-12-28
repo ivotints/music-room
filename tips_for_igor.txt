@@ -1,0 +1,12 @@
+if hostnabe changes, do
+hostname -I
+to get new ip and paste it into app.
+
+
+credentials:
+android-test@example.com
+AndroidTest123!
+
+If Android Studio has stale Gradle errors, first run:
+cd /home/ivotints/Projects/music-room/android
+JAVA_HOME="$(flatpak info --show-location com.google.AndroidStudio)/files/extra/jbr" ./gradlew :app:assembleDebug
