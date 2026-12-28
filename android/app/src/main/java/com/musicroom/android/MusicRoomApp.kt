@@ -4,6 +4,7 @@ import android.app.Application
 import com.musicroom.android.data.local.SettingsStore
 import com.musicroom.android.data.remote.networkModule
 import com.musicroom.android.ui.auth.AuthViewModel
+import com.musicroom.android.ui.friends.FriendsViewModel
 import com.musicroom.android.ui.profile.ProfileViewModel
 import com.musicroom.android.ui.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
@@ -22,6 +23,7 @@ class MusicRoomApp : Application() {
                     singleOf(::SettingsStore)
                     viewModelOf(::AuthViewModel)
                     viewModelOf(::ProfileViewModel)
+                    viewModelOf(::FriendsViewModel)
                     viewModelOf(::SettingsViewModel)
                 },
                 networkModule

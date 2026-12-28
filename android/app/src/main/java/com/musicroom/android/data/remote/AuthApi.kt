@@ -15,6 +15,13 @@ data class LoginRequest(
 )
 
 @Serializable
+data class RegisterRequest(
+    val email: String,
+    val password: String,
+    val displayName: String,
+)
+
+@Serializable
 data class GoogleRequest(val idToken: String)
 
 @Serializable
@@ -39,6 +46,9 @@ data class AuthUserSummary(
 data class MessageResponse(val message: String)
 
 interface AuthApi {
+    @POST("api/v1/auth/register")
+    suspend fun register(@Body body: RegisterRequest): AuthUserSummary
+
     @POST("api/v1/auth/login")
     suspend fun login(@Body body: LoginRequest): AuthTokensResponse
 

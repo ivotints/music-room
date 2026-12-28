@@ -19,6 +19,30 @@ Always send headers on every API request (V.6):
 - Each Android developer shares their debug SHA-1 fingerprint to register in Google Cloud Console.
 - Pass the **Web OAuth 2.0 Client ID** as `serverClientId` so the backend can verify the ID token.
 
+## Android API Contract — Authentication
+
+The Android app supports:
+
+```text
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+POST /api/v1/auth/logout
+POST /api/v1/auth/refresh
+POST /api/v1/auth/google
+```
+
+Register request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "StrongPassword123!",
+  "displayName": "User"
+}
+```
+
+Registration returns `201 Created` with the user summary. The account must verify its email before login.
+
 ## Android API Contract — Profile, Friends, and Devices
 
 The Android client uses the following endpoints.

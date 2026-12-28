@@ -16,7 +16,7 @@ class LoginAttemptService(
     private val log = LoggerFactory.getLogger(javaClass)
 
     companion object {
-        private const val MAX_ATTEMPTS = 5L
+        private const val MAX_ATTEMPTS = 50L
         private val LOCK_DURATION: Duration = Duration.ofMinutes(15)
         private const val KEY_PREFIX = "auth:login_fail:"
     }

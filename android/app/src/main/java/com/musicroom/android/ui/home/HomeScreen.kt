@@ -18,6 +18,7 @@ import com.musicroom.android.ui.auth.AuthViewModel
 fun HomeScreen(
     viewModel: AuthViewModel,
     onProfile: () -> Unit,
+    onFriends: () -> Unit,
 ) {
     val state = viewModel.state
 
@@ -38,6 +39,9 @@ fun HomeScreen(
             } else {
                 Button(onClick = onProfile) {
                     Text("Profile")
+                }
+                Button(onClick = onFriends) {
+                    Text("Friends")
                 }
                 Button(onClick = viewModel::logout) {
                     Text("Sign out")

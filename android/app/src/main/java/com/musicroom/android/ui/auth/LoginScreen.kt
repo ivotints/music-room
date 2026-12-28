@@ -35,7 +35,20 @@ fun LoginScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Sign in to Music Room", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                if (state.isRegisterMode) "Create a Music Room account"
+                else "Sign in to Music Room",
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            if (state.isRegisterMode) {
+                OutlinedTextField(
+                    value = state.displayName,
+                    onValueChange = viewModel::onDisplayNameChange,
+                    label = { Text("Display name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             OutlinedTextField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
@@ -58,11 +71,21 @@ fun LoginScreen(
                 CircularProgressIndicator()
             } else {
                 Button(
-                    onClick = viewModel::login,
+                    onClick = if (state.isRegisterMode) viewModel::register else viewModel::login,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Sign in")
+                    Text(if (state.isRegisterMode) "Create account" else "Sign in")
                 }
+            }
+            OutlinedButton(
+                onClick = viewModel::toggleRegisterMode,
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    if (state.isRegisterMode) "Already have an account? Sign in"
+                    else "Create account",
+                )
             }
             OutlinedButton(
                 onClick = {

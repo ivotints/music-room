@@ -7,11 +7,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.musicroom.android.data.remote.AuthRepository
+import com.musicroom.android.data.remote.friendlyApiError
 import kotlinx.coroutines.launch
 
 data class AuthUiState(
     val email: String = "",
     val password: String = "",
+    val displayName: String = "",
+    val isRegisterMode: Boolean = false,
     val isLoading: Boolean = false,
     val isCheckingSession: Boolean = true,
     val isLoggedIn: Boolean = false,
@@ -36,7 +39,21 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
     }
 
     fun onPasswordChange(value: String) {
-        state = state.copy(password = value, error = "")
+        state = state.copy(
+            password = value.filterNot(Char::isWhitespace),
+            error = "",
+        )
+    }
+
+    fun onDisplayNameChange(value: String) {
+        state = state.copy(displayName = value, error = "")
+    }
+
+    fun toggleRegisterMode() {
+        state = state.copy(
+            isRegisterMode = !state.isRegisterMode,
+            error = "",
+        )
     }
 
     fun login() {
@@ -53,7 +70,41 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             } catch (exception: Exception) {
                 state = state.copy(
                     isLoading = false,
-                    error = exception.message ?: "Unable to sign in",
+                    error = friendlyApiError(exception, "sign in"),
+                )
+            }
+        }
+
+    }
+
+    fun register() {
+        if (
+            state.email.isBlank() ||
+            state.password.isBlank() ||
+            state.displayName.isBlank()
+        ) {
+            state = state.copy(error = "Enter email, password and display name")
+            return
+        }
+
+        viewModelScope.launch {
+            state = state.copy(isLoading = true, error = "")
+            try {
+                repository.register(
+                    email = state.email,
+                    password = state.password,
+                    displayName = state.displayName,
+                )
+                state = state.copy(
+                    isLoading = false,
+                    isRegisterMode = false,
+                    password = "",
+                    error = "Account created. Check your email to verify it.",
+                )
+            } catch (exception: Exception) {
+                state = state.copy(
+                    isLoading = false,
+                    error = friendlyApiError(exception, "create account"),
                 )
             }
         }
@@ -73,7 +124,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
                 state = state.copy(
                     isLoading = false,
                     isLoggedIn = false,
-                    error = exception.message ?: "Unable to sign out",
+                    error = friendlyApiError(exception, "sign out"),
                 )
             }
         }
@@ -88,7 +139,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             } catch (exception: Exception) {
                 state = state.copy(
                     isLoading = false,
-                    error = exception.message ?: "Unable to sign in with Google",
+                    error = friendlyApiError(exception, "sign in with Google"),
                 )
             }
         }

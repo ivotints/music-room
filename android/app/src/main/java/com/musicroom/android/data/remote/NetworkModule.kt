@@ -43,7 +43,9 @@ val networkModule = module {
     single { createRetrofit(androidContext(), get(), get()) }
     single { get<Retrofit>().create(AuthApi::class.java) }
     single { get<Retrofit>().create(ProfileApi::class.java) }
+    single { get<Retrofit>().create(FriendsApi::class.java) }
     singleOf(::GoogleSignInManager)
     singleOf(::AuthRepository)
     singleOf(::ProfileRepository)
+    singleOf(::FriendsRepository)
 }
