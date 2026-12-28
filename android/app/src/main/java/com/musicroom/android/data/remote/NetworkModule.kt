@@ -3,6 +3,8 @@ package com.musicroom.android.data.remote
 import android.content.Context
 import com.musicroom.android.data.local.SettingsStore
 import com.musicroom.android.data.local.TokenStore
+import com.musicroom.android.player.MediaUrlResolver
+import com.musicroom.android.player.PlayerRepository
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -49,5 +51,7 @@ val networkModule = module {
     singleOf(::AuthRepository)
     singleOf(::ProfileRepository)
     singleOf(::FriendsRepository)
+    singleOf(::MediaUrlResolver)
+    singleOf(::PlayerRepository)
     singleOf(::DevicesRepository)
 }

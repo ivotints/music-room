@@ -20,6 +20,7 @@ fun HomeScreen(
     onProfile: () -> Unit,
     onFriends: () -> Unit,
     onDevices: () -> Unit,
+    onPlayer: () -> Unit,
 ) {
     val state = viewModel.state
 
@@ -46,6 +47,9 @@ fun HomeScreen(
                 }
                 Button(onClick = onDevices) {
                     Text("Devices")
+                }
+                Button(onClick = onPlayer) {
+                    Text("Music Player")
                 }
                 Button(onClick = viewModel::logout) {
                     Text("Sign out")

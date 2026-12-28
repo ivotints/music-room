@@ -43,6 +43,33 @@ Register request:
 
 Registration returns `201 Created` with the user summary. The account must verify its email before login.
 
+## Android Media3 Player
+
+The Android app uses Media3 `ExoPlayer` with `MediaSessionService`.
+
+The player resolves media paths against the runtime Backend URL:
+
+```text
+<backend-url>/media/tracks/<filename>
+```
+
+Example:
+
+```text
+http://10.64.200.49:8080/media/tracks/Fur_Elise.ogg
+```
+
+The current demo catalog uses these files from `media/tracks/`:
+
+- `Fur_Elise.ogg`
+- `La_Marseillaise.ogg`
+- `Little_Glass_Men_-_09_-_Bright_Night_020617_L2.ogg`
+- `Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_'moonlight',_op._27_no._2_-_i._adagio_sostenuto.ogg`
+- `Moonlight_-_Clair_de_Lune_(As_the_rememberance_of_Sir_Debussy.ogg`
+- `Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg`
+
+The player supports play/pause, seek, previous, next, and a six-track playlist.
+
 ## Android API Contract — Profile, Friends, and Devices
 
 The Android client uses the following endpoints.

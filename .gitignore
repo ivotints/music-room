@@ -35,10 +35,6 @@ web/node_modules/
 web/dist/
 web/.vite/
 
-# Local media files (store CC0/CC-BY audio locally or fetch via script)
-media/tracks/*
-!media/tracks/.gitkeep
-
 # Logs & temp
 *.log
 tmp/
