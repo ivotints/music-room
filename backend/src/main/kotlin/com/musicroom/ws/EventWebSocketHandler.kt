@@ -15,7 +15,7 @@ class EventWebSocketHandler(
     private val objectMapper: ObjectMapper,
 ) : TextWebSocketHandler(), MessageListener {
     private val subscriptions = ConcurrentHashMap<String, MutableSet<WebSocketSession>>()
-    private val sessionEvents = ConcurrentHashMap<WebSocketSession, MutableSet<String>>()
+    private val sessionSubscriptions = ConcurrentHashMap<WebSocketSession, MutableSet<String>>()
 
     override fun afterConnectionEstablished(session: WebSocketSession) {
         val ticket = session.uri?.query
@@ -42,36 +42,52 @@ class EventWebSocketHandler(
             "subscribe.event" -> {
                 val eventId = root.path("payload").path("eventId").asText()
                 if (eventId.isNotBlank()) {
-                    subscriptions.computeIfAbsent(eventId) {
-                        ConcurrentHashMap.newKeySet()
-                    }.add(session)
-                    sessionEvents.computeIfAbsent(session) {
-                        ConcurrentHashMap.newKeySet()
-                    }.add(eventId)
+                    subscribe(session, "event:$eventId")
+                }
+            }
+            "subscribe.playlist" -> {
+                val playlistId = root.path("payload").path("playlistId").asText()
+                if (playlistId.isNotBlank()) {
+                    subscribe(session, "playlist:$playlistId")
                 }
             }
             "ping" -> session.sendMessage(TextMessage("""{"type":"pong"}"""))
         }
     }
 
+    private fun subscribe(session: WebSocketSession, subscriptionKey: String) {
+        subscriptions.computeIfAbsent(subscriptionKey) {
+            ConcurrentHashMap.newKeySet()
+        }.add(session)
+        sessionSubscriptions.computeIfAbsent(session) {
+            ConcurrentHashMap.newKeySet()
+        }.add(subscriptionKey)
+    }
+
     override fun afterConnectionClosed(session: WebSocketSession, status: CloseStatus) {
-        sessionEvents.remove(session)?.forEach { eventId ->
-            subscriptions[eventId]?.remove(session)
+        sessionSubscriptions.remove(session)?.forEach { subscriptionKey ->
+            subscriptions[subscriptionKey]?.remove(session)
         }
     }
 
     override fun onMessage(message: Message, pattern: ByteArray?) {
         val channel = String(message.channel, StandardCharsets.UTF_8)
-        val eventId = channel.substringAfter("musicroom:event:", "")
-        if (eventId.isBlank()) return
+        val subscriptionKey = when {
+            channel.startsWith("musicroom:event:") ->
+                "event:${channel.substringAfter("musicroom:event:", "")}"
+            channel.startsWith("musicroom:playlist:") ->
+                "playlist:${channel.substringAfter("musicroom:playlist:", "")}"
+            else -> ""
+        }
+        if (subscriptionKey.endsWith(":")) return
 
-        subscriptions[eventId]?.forEach { session ->
+        subscriptions[subscriptionKey]?.forEach { session ->
             if (session.isOpen) {
                 try {
                     session.sendMessage(TextMessage(String(message.body, StandardCharsets.UTF_8)))
                 } catch (_: Exception) {
-                    sessionEvents.remove(session)?.forEach { subscribedEvent ->
-                        subscriptions[subscribedEvent]?.remove(session)
+                    sessionSubscriptions.remove(session)?.forEach { subscribedKey ->
+                        subscriptions[subscribedKey]?.remove(session)
                     }
                 }
             }

@@ -36,5 +36,9 @@ class WebSocketConfig(
                 eventWebSocketHandler,
                 PatternTopic("musicroom:event:*"),
             )
+            addMessageListener(
+                eventWebSocketHandler,
+                PatternTopic("musicroom:playlist:*"),
+            )
         }
 }

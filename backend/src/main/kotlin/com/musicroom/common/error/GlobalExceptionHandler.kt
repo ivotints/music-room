@@ -1,5 +1,7 @@
 package com.musicroom.common.error
 
+import com.musicroom.playlist.PlaylistConflictException
+import com.musicroom.playlist.PlaylistConflictResponse
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -69,6 +71,14 @@ class GlobalExceptionHandler {
             ErrorResponse(
                 code = "CONFLICT",
                 message = "Resource was modified concurrently, please retry with fresh state",
+            ),
+        )
+
+    @ExceptionHandler(PlaylistConflictException::class)
+    fun handlePlaylistConflict(ex: PlaylistConflictException): ResponseEntity<PlaylistConflictResponse> =
+        ResponseEntity.status(HttpStatus.CONFLICT).body(
+            PlaylistConflictResponse(
+                playlist = ex.latest,
             ),
         )
 
