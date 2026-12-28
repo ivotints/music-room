@@ -12,6 +12,7 @@ import com.musicroom.android.ui.home.HomeScreen
 import com.musicroom.android.ui.friends.FriendsScreen
 import com.musicroom.android.ui.profile.ProfileScreen
 import com.musicroom.android.ui.player.PlayerScreen
+import com.musicroom.android.ui.playlist.PlaylistScreen
 import com.musicroom.android.ui.settings.SettingsScreen
 import com.musicroom.android.ui.vote.TrackVoteScreen
 import org.koin.androidx.compose.koinViewModel
@@ -47,6 +48,7 @@ fun AppNavigation() {
                 onDevices = { navController.navigate("devices") },
                 onPlayer = { navController.navigate("player") },
                 onTrackVote = { navController.navigate("track-vote") },
+                onPlaylist = { navController.navigate("playlist") },
             )
         }
         composable("profile") {
@@ -63,6 +65,9 @@ fun AppNavigation() {
         }
         composable("track-vote") {
             TrackVoteScreen(onBack = navController::popBackStack)
+        }
+        composable("playlist") {
+            PlaylistScreen(onBack = navController::popBackStack)
         }
         composable("settings") {
             SettingsScreen(onBack = navController::popBackStack)

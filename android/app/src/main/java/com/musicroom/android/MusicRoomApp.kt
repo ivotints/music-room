@@ -10,6 +10,7 @@ import com.musicroom.android.ui.profile.ProfileViewModel
 import com.musicroom.android.ui.settings.SettingsViewModel
 import com.musicroom.android.ui.vote.TrackVoteViewModel
 import com.musicroom.android.ui.player.PlayerViewModel
+import com.musicroom.android.ui.playlist.PlaylistViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.singleOf
@@ -31,6 +32,7 @@ class MusicRoomApp : Application() {
                     viewModelOf(::SettingsViewModel)
                     viewModelOf(::PlayerViewModel)
                     viewModelOf(::TrackVoteViewModel)
+                    viewModelOf(::PlaylistViewModel)
                 },
                 networkModule
             )

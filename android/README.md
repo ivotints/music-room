@@ -93,6 +93,28 @@ The WebSocket client subscribes using:
 }
 ```
 
+## Android Playlist Editor
+
+The Playlist Editor screen supports:
+
+- Playlist listing, creation, rename, and deletion
+- Track search and add
+- Track remove
+- Move up/down with optimistic-lock version checks
+- `409 Conflict` handling with the latest server snapshot
+- Live playlist updates through `ws-ticket` and `/ws`
+
+The WebSocket client subscribes using:
+
+```json
+{
+  "type": "subscribe.playlist",
+  "payload": {
+    "playlistId": "uuid"
+  }
+}
+```
+
 ## Android API Contract — Profile, Friends, and Devices
 
 The Android client uses the following endpoints.
