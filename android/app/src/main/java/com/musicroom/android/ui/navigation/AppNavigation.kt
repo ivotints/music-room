@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.musicroom.android.ui.auth.AuthViewModel
 import com.musicroom.android.ui.auth.LoginScreen
+import com.musicroom.android.ui.devices.DevicesScreen
 import com.musicroom.android.ui.home.HomeScreen
 import com.musicroom.android.ui.friends.FriendsScreen
 import com.musicroom.android.ui.profile.ProfileScreen
@@ -41,6 +42,7 @@ fun AppNavigation() {
                 viewModel = authViewModel,
                 onProfile = { navController.navigate("profile") },
                 onFriends = { navController.navigate("friends") },
+                onDevices = { navController.navigate("devices") },
             )
         }
         composable("profile") {
@@ -48,6 +50,9 @@ fun AppNavigation() {
         }
         composable("friends") {
             FriendsScreen(onBack = navController::popBackStack)
+        }
+        composable("devices") {
+            DevicesScreen(onBack = navController::popBackStack)
         }
         composable("settings") {
             SettingsScreen(onBack = navController::popBackStack)
