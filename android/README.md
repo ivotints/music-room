@@ -70,6 +70,29 @@ The current demo catalog uses these files from `media/tracks/`:
 
 The player supports play/pause, seek, previous, next, and a six-track playlist.
 
+## Android Track Vote
+
+The Android Track Vote screen supports:
+
+- Track search from `GET /api/v1/tracks`
+- Event listing and creation
+- Event queue loading
+- Vote and unvote
+- Live queue updates through `ws-ticket` and `/ws`
+- Exponential WebSocket reconnect from 1s to 30s
+- REST queue refresh after WebSocket reconnect
+
+The WebSocket client subscribes using:
+
+```json
+{
+  "type": "subscribe.event",
+  "payload": {
+    "eventId": "uuid"
+  }
+}
+```
+
 ## Android API Contract — Profile, Friends, and Devices
 
 The Android client uses the following endpoints.

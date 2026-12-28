@@ -8,6 +8,7 @@ import com.musicroom.android.ui.devices.DevicesViewModel
 import com.musicroom.android.ui.friends.FriendsViewModel
 import com.musicroom.android.ui.profile.ProfileViewModel
 import com.musicroom.android.ui.settings.SettingsViewModel
+import com.musicroom.android.ui.vote.TrackVoteViewModel
 import com.musicroom.android.ui.player.PlayerViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -29,6 +30,7 @@ class MusicRoomApp : Application() {
                     viewModelOf(::DevicesViewModel)
                     viewModelOf(::SettingsViewModel)
                     viewModelOf(::PlayerViewModel)
+                    viewModelOf(::TrackVoteViewModel)
                 },
                 networkModule
             )

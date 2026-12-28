@@ -47,6 +47,7 @@ val networkModule = module {
     single { get<Retrofit>().create(ProfileApi::class.java) }
     single { get<Retrofit>().create(FriendsApi::class.java) }
     single { get<Retrofit>().create(DevicesApi::class.java) }
+    single { get<Retrofit>().create(TrackVoteApi::class.java) }
     singleOf(::GoogleSignInManager)
     singleOf(::AuthRepository)
     singleOf(::ProfileRepository)
@@ -54,4 +55,12 @@ val networkModule = module {
     singleOf(::MediaUrlResolver)
     singleOf(::PlayerRepository)
     singleOf(::DevicesRepository)
+    singleOf(::TrackVoteRepository)
+    single {
+        TrackVoteWebSocket(
+            settings = get(),
+            repository = get(),
+            client = OkHttpClient(),
+        )
+    }
 }
