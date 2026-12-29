@@ -49,6 +49,7 @@ val networkModule = module {
     single { get<Retrofit>().create(DevicesApi::class.java) }
     single { get<Retrofit>().create(TrackVoteApi::class.java) }
     single { get<Retrofit>().create(PlaylistApi::class.java) }
+    single { get<Retrofit>().create(DelegationApi::class.java) }
     singleOf(::GoogleSignInManager)
     singleOf(::AuthRepository)
     singleOf(::ProfileRepository)
@@ -58,6 +59,7 @@ val networkModule = module {
     singleOf(::DevicesRepository)
     singleOf(::TrackVoteRepository)
     singleOf(::PlaylistRepository)
+    singleOf(::DelegationRepository)
     single {
         TrackVoteWebSocket(
             settings = get(),
@@ -69,6 +71,14 @@ val networkModule = module {
         PlaylistWebSocket(
             settings = get(),
             playlistRepository = get(),
+            ticketRepository = get(),
+            client = OkHttpClient(),
+        )
+    }
+    single {
+        DelegationWebSocket(
+            settings = get(),
+            delegationRepository = get(),
             ticketRepository = get(),
             client = OkHttpClient(),
         )

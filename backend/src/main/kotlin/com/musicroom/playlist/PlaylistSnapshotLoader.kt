@@ -13,6 +13,7 @@ import java.util.UUID
 class PlaylistSnapshotLoader(
     private val playlistRepository: PlaylistRepository,
     private val playlistTrackRepository: PlaylistTrackRepository,
+    private val playlistInviteRepository: PlaylistInviteRepository,
     private val trackRepository: TrackRepository,
 ) {
     @Transactional(readOnly = true)
@@ -21,6 +22,7 @@ class PlaylistSnapshotLoader(
             ApiException(HttpStatus.NOT_FOUND, "PLAYLIST_NOT_FOUND", "Playlist not found")
         }
         val playlistTracks = playlistTrackRepository.findByPlaylistIdOrdered(playlistId)
+        val invitedUserIds = playlistInviteRepository.findByPlaylistId(playlistId).map { it.userId }
         val tracksById = trackRepository.findAllById(
             playlistTracks.map { it.trackId },
         ).associateBy { it.id }
@@ -29,6 +31,9 @@ class PlaylistSnapshotLoader(
             id = playlist.id,
             ownerId = playlist.ownerId,
             title = playlist.title,
+            visibility = playlist.visibility,
+            editLicense = playlist.editLicense,
+            invitedUserIds = invitedUserIds,
             version = playlist.version,
             tracks = playlistTracks.map { playlistTrack ->
                 val track = tracksById[playlistTrack.trackId]

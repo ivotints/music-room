@@ -4,6 +4,7 @@ import android.app.Application
 import com.musicroom.android.data.local.SettingsStore
 import com.musicroom.android.data.remote.networkModule
 import com.musicroom.android.ui.auth.AuthViewModel
+import com.musicroom.android.ui.delegation.DelegationViewModel
 import com.musicroom.android.ui.devices.DevicesViewModel
 import com.musicroom.android.ui.friends.FriendsViewModel
 import com.musicroom.android.ui.profile.ProfileViewModel
@@ -33,6 +34,7 @@ class MusicRoomApp : Application() {
                     viewModelOf(::PlayerViewModel)
                     viewModelOf(::TrackVoteViewModel)
                     viewModelOf(::PlaylistViewModel)
+                    viewModelOf(::DelegationViewModel)
                 },
                 networkModule
             )

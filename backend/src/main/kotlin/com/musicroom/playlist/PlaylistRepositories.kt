@@ -6,6 +6,7 @@ import java.util.UUID
 
 interface PlaylistRepository : JpaRepository<PlaylistEntity, UUID> {
     fun findAllByOwnerIdOrderByCreatedAtDesc(ownerId: UUID): List<PlaylistEntity>
+    fun findAllByOrderByCreatedAtDesc(): List<PlaylistEntity>
 }
 
 interface PlaylistTrackRepository : JpaRepository<PlaylistTrackEntity, PlaylistTrackId> {
@@ -21,4 +22,10 @@ interface PlaylistTrackRepository : JpaRepository<PlaylistTrackEntity, PlaylistT
     fun existsByPlaylistIdAndTrackId(playlistId: UUID, trackId: UUID): Boolean
 
     fun findByPlaylistIdAndTrackId(playlistId: UUID, trackId: UUID): PlaylistTrackEntity?
+}
+
+interface PlaylistInviteRepository : JpaRepository<PlaylistInviteEntity, PlaylistInviteId> {
+    fun existsByPlaylistIdAndUserId(playlistId: UUID, userId: UUID): Boolean
+    fun findByPlaylistId(playlistId: UUID): List<PlaylistInviteEntity>
+    fun deleteByPlaylistIdAndUserId(playlistId: UUID, userId: UUID)
 }

@@ -23,6 +23,7 @@ fun HomeScreen(
     onPlayer: () -> Unit,
     onTrackVote: () -> Unit,
     onPlaylist: () -> Unit,
+    onDelegation: () -> Unit,
 ) {
     val state = viewModel.state
 
@@ -58,6 +59,9 @@ fun HomeScreen(
                 }
                 Button(onClick = onPlaylist) {
                     Text("Playlist Editor")
+                }
+                Button(onClick = onDelegation) {
+                    Text("Control Delegation")
                 }
                 Button(onClick = viewModel::logout) {
                     Text("Sign out")

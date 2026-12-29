@@ -15,8 +15,12 @@ class PlaylistRepository(
     suspend fun list(): List<PlaylistResponse> =
         api.list()
 
-    suspend fun create(title: String): PlaylistResponse =
-        api.create(PlaylistCreateRequest(title.trim()))
+    suspend fun create(
+        title: String,
+        visibility: String = "PUBLIC",
+        editLicense: String = "EVERYONE",
+    ): PlaylistResponse =
+        api.create(PlaylistCreateRequest(title.trim(), visibility, editLicense))
 
     suspend fun get(playlistId: String): PlaylistResponse =
         api.get(playlistId)
@@ -24,14 +28,22 @@ class PlaylistRepository(
     suspend fun update(
         playlistId: String,
         title: String,
+        visibility: String? = null,
+        editLicense: String? = null,
         version: Long,
     ): PlaylistResponse =
         conflictAware {
             api.update(
                 playlistId,
-                PlaylistUpdateRequest(title.trim(), version),
+                PlaylistUpdateRequest(title.trim(), visibility, editLicense, version),
             )
         }
+
+    suspend fun invite(playlistId: String, userId: String): PlaylistResponse =
+        api.invite(playlistId, userId)
+
+    suspend fun uninvite(playlistId: String, userId: String): PlaylistResponse =
+        api.uninvite(playlistId, userId)
 
     suspend fun delete(playlistId: String, version: Long) {
         conflictAware {

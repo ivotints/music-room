@@ -2,6 +2,7 @@ package com.musicroom.playlist
 
 import com.musicroom.common.error.ApiException
 import com.musicroom.track.TrackRepository
+import com.musicroom.user.UserRepository
 import com.musicroom.ws.PlaylistUpdatePublisher
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
@@ -17,7 +18,9 @@ import java.util.UUID
 class PlaylistService(
     private val playlistRepository: PlaylistRepository,
     private val playlistTrackRepository: PlaylistTrackRepository,
+    private val playlistInviteRepository: PlaylistInviteRepository,
     private val trackRepository: TrackRepository,
+    private val userRepository: UserRepository,
     private val snapshotLoader: PlaylistSnapshotLoader,
     private val conflictResolver: PlaylistConflictResolver,
     private val updatePublisher: PlaylistUpdatePublisher,
@@ -28,19 +31,23 @@ class PlaylistService(
             PlaylistEntity(
                 ownerId = ownerId,
                 title = request.title.trim(),
+                visibility = request.visibility,
+                editLicense = request.editLicense,
             ),
         )
         return snapshotLoader.load(playlist.id)
     }
 
     @Transactional(readOnly = true)
-    fun list(ownerId: UUID): List<PlaylistResponse> =
-        playlistRepository.findAllByOwnerIdOrderByCreatedAtDesc(ownerId)
+    fun list(userId: UUID): List<PlaylistResponse> =
+        playlistRepository.findAllByOrderByCreatedAtDesc()
+            .filter { canView(userId, it) }
             .map { snapshotLoader.load(it.id) }
 
     @Transactional(readOnly = true)
-    fun get(ownerId: UUID, playlistId: UUID): PlaylistResponse {
-        val playlist = findOwned(ownerId, playlistId)
+    fun get(userId: UUID, playlistId: UUID): PlaylistResponse {
+        val playlist = findPlaylist(playlistId)
+        ensureCanView(userId, playlist)
         return snapshotLoader.load(playlist.id)
     }
 
@@ -53,6 +60,8 @@ class PlaylistService(
         val playlist = findOwned(ownerId, playlistId)
         ensureVersion(playlist, request.version)
         playlist.title = request.title.trim()
+        request.visibility?.let { playlist.visibility = it }
+        request.editLicense?.let { playlist.editLicense = it }
         playlist.updatedAt = Instant.now()
         saveOrConflict(playlist)
         val response = snapshotLoader.load(playlistId)
@@ -61,6 +70,37 @@ class PlaylistService(
             "playlist.updated",
             response,
         )
+        return response
+    }
+
+    @Transactional
+    fun invite(ownerId: UUID, playlistId: UUID, invitedUserId: UUID): PlaylistResponse {
+        val playlist = findOwned(ownerId, playlistId)
+        if (!userRepository.existsById(invitedUserId)) {
+            throw ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found")
+        }
+        if (!playlistInviteRepository.existsByPlaylistIdAndUserId(playlistId, invitedUserId)) {
+            playlistInviteRepository.saveAndFlush(
+                PlaylistInviteEntity(playlistId = playlistId, userId = invitedUserId),
+            )
+            playlist.updatedAt = Instant.now()
+            saveOrConflict(playlist)
+        }
+        val response = snapshotLoader.load(playlistId)
+        updatePublisher.publish(playlistId, "playlist.updated", response)
+        return response
+    }
+
+    @Transactional
+    fun uninvite(ownerId: UUID, playlistId: UUID, invitedUserId: UUID): PlaylistResponse {
+        val playlist = findOwned(ownerId, playlistId)
+        if (playlistInviteRepository.existsByPlaylistIdAndUserId(playlistId, invitedUserId)) {
+            playlistInviteRepository.deleteByPlaylistIdAndUserId(playlistId, invitedUserId)
+            playlist.updatedAt = Instant.now()
+            saveOrConflict(playlist)
+        }
+        val response = snapshotLoader.load(playlistId)
+        updatePublisher.publish(playlistId, "playlist.updated", response)
         return response
     }
 
@@ -79,11 +119,11 @@ class PlaylistService(
 
     @Transactional
     fun addTrack(
-        ownerId: UUID,
+        userId: UUID,
         playlistId: UUID,
         request: PlaylistTrackAddRequest,
     ): PlaylistResponse {
-        val playlist = findOwned(ownerId, playlistId)
+        val playlist = findEditable(userId, playlistId)
         ensureVersion(playlist, request.version)
         if (playlistTrackRepository.existsByPlaylistIdAndTrackId(playlistId, request.trackId)) {
             conflict(playlistId)
@@ -120,7 +160,7 @@ class PlaylistService(
                     playlistId = playlistId,
                     trackId = track.id,
                     position = resolvedPosition,
-                    addedBy = ownerId,
+                    addedBy = userId,
                 ),
             )
             playlist.updatedAt = Instant.now()
@@ -144,12 +184,12 @@ class PlaylistService(
 
     @Transactional
     fun removeTrack(
-        ownerId: UUID,
+        userId: UUID,
         playlistId: UUID,
         trackId: UUID,
         version: Long,
     ): PlaylistResponse {
-        val playlist = findOwned(ownerId, playlistId)
+        val playlist = findEditable(userId, playlistId)
         ensureVersion(playlist, version)
         val playlistTrack = playlistTrackRepository.findByPlaylistIdAndTrackId(
             playlistId,
@@ -182,12 +222,12 @@ class PlaylistService(
 
     @Transactional
     fun moveTrack(
-        ownerId: UUID,
+        userId: UUID,
         playlistId: UUID,
         trackId: UUID,
         request: PlaylistTrackMoveRequest,
     ): PlaylistResponse {
-        val playlist = findOwned(ownerId, playlistId)
+        val playlist = findEditable(userId, playlistId)
         ensureVersion(playlist, request.version)
         val playlistTrack = playlistTrackRepository.findByPlaylistIdAndTrackId(
             playlistId,
@@ -242,10 +282,43 @@ class PlaylistService(
         return response
     }
 
-    private fun findOwned(ownerId: UUID, playlistId: UUID): PlaylistEntity =
+    private fun findPlaylist(playlistId: UUID): PlaylistEntity =
         playlistRepository.findById(playlistId).orElseThrow {
             ApiException(HttpStatus.NOT_FOUND, "PLAYLIST_NOT_FOUND", "Playlist not found")
-        }.also { playlist ->
+        }
+
+    private fun canView(userId: UUID, playlist: PlaylistEntity): Boolean =
+        playlist.visibility == PlaylistVisibility.PUBLIC ||
+            playlist.ownerId == userId ||
+            playlistInviteRepository.existsByPlaylistIdAndUserId(playlist.id, userId)
+
+    private fun ensureCanView(userId: UUID, playlist: PlaylistEntity) {
+        if (!canView(userId, playlist)) {
+            throw ApiException(
+                HttpStatus.FORBIDDEN,
+                "PLAYLIST_ACCESS_DENIED",
+                "You do not have access to this private playlist",
+            )
+        }
+    }
+
+    private fun findEditable(userId: UUID, playlistId: UUID): PlaylistEntity {
+        val playlist = findPlaylist(playlistId)
+        ensureCanView(userId, playlist)
+        if (playlist.ownerId != userId && playlist.editLicense == PlaylistEditLicense.INVITED) {
+            if (!playlistInviteRepository.existsByPlaylistIdAndUserId(playlist.id, userId)) {
+                throw ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "PLAYLIST_EDIT_FORBIDDEN",
+                    "Only invited users can edit this playlist",
+                )
+            }
+        }
+        return playlist
+    }
+
+    private fun findOwned(ownerId: UUID, playlistId: UUID): PlaylistEntity =
+        findPlaylist(playlistId).also { playlist ->
             if (playlist.ownerId != ownerId) {
                 throw ApiException(
                     HttpStatus.FORBIDDEN,

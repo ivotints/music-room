@@ -12,12 +12,16 @@ data class PlaylistCreateRequest(
     @field:NotBlank
     @field:Size(max = 255)
     val title: String,
+    val visibility: PlaylistVisibility = PlaylistVisibility.PUBLIC,
+    val editLicense: PlaylistEditLicense = PlaylistEditLicense.EVERYONE,
 )
 
 data class PlaylistUpdateRequest(
     @field:NotBlank
     @field:Size(max = 255)
     val title: String,
+    val visibility: PlaylistVisibility? = null,
+    val editLicense: PlaylistEditLicense? = null,
     @field:Min(0)
     val version: Long,
 )
@@ -48,6 +52,9 @@ data class PlaylistResponse(
     val id: UUID,
     val ownerId: UUID,
     val title: String,
+    val visibility: PlaylistVisibility = PlaylistVisibility.PUBLIC,
+    val editLicense: PlaylistEditLicense = PlaylistEditLicense.EVERYONE,
+    val invitedUserIds: List<UUID> = emptyList(),
     val version: Long,
     val tracks: List<PlaylistTrackResponse>,
     val createdAt: Instant,

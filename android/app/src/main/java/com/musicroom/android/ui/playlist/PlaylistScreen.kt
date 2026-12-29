@@ -48,6 +48,31 @@ fun PlaylistScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        viewModel.onNewVisibilityChange(
+                            if (state.newVisibility == "PUBLIC") "PRIVATE" else "PUBLIC",
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Visibility: ${state.newVisibility}")
+                }
+                OutlinedButton(
+                    onClick = {
+                        viewModel.onNewEditLicenseChange(
+                            if (state.newEditLicense == "EVERYONE") "INVITED" else "EVERYONE",
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Edit: ${state.newEditLicense}")
+                }
+            }
             Button(
                 onClick = viewModel::createPlaylist,
                 enabled = !state.isWorking,
@@ -117,6 +142,47 @@ fun PlaylistScreen(
                                     modifier = Modifier.weight(1f),
                                 ) {
                                     Text("Delete")
+                                }
+                            }
+                        }
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                OutlinedButton(
+                                    onClick = viewModel::toggleVisibility,
+                                    enabled = !state.isWorking,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text("Visibility: ${playlist.visibility}")
+                                }
+                                OutlinedButton(
+                                    onClick = viewModel::toggleEditLicense,
+                                    enabled = !state.isWorking,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text("Edit: ${playlist.editLicense}")
+                                }
+                            }
+                        }
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                OutlinedTextField(
+                                    value = state.inviteUserId,
+                                    onValueChange = viewModel::onInviteUserIdChange,
+                                    label = { Text("Invite user ID (${playlist.invitedUserIds.size} invited)") },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Button(
+                                    onClick = viewModel::inviteUser,
+                                    enabled = !state.isWorking,
+                                ) {
+                                    Text("Invite")
                                 }
                             }
                         }

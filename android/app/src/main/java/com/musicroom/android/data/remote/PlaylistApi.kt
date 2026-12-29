@@ -11,11 +11,17 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 @Serializable
-data class PlaylistCreateRequest(val title: String)
+data class PlaylistCreateRequest(
+    val title: String,
+    val visibility: String = "PUBLIC",
+    val editLicense: String = "EVERYONE",
+)
 
 @Serializable
 data class PlaylistUpdateRequest(
     val title: String,
+    val visibility: String? = null,
+    val editLicense: String? = null,
     val version: Long,
 )
 
@@ -47,6 +53,9 @@ data class PlaylistResponse(
     val id: String,
     val ownerId: String,
     val title: String,
+    val visibility: String = "PUBLIC",
+    val editLicense: String = "EVERYONE",
+    val invitedUserIds: List<String> = emptyList(),
     val version: Long,
     val tracks: List<PlaylistTrackResponse>,
     val createdAt: String,
@@ -100,5 +109,17 @@ interface PlaylistApi {
         @Path("id") playlistId: String,
         @Path("trackId") trackId: String,
         @Body request: PlaylistTrackMoveRequest,
+    ): PlaylistResponse
+
+    @POST("api/v1/playlists/{id}/invite/{userId}")
+    suspend fun invite(
+        @Path("id") playlistId: String,
+        @Path("userId") userId: String,
+    ): PlaylistResponse
+
+    @DELETE("api/v1/playlists/{id}/invite/{userId}")
+    suspend fun uninvite(
+        @Path("id") playlistId: String,
+        @Path("userId") userId: String,
     ): PlaylistResponse
 }

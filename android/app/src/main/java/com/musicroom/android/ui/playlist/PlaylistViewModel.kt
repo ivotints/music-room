@@ -19,7 +19,10 @@ data class PlaylistUiState(
     val isWorking: Boolean = false,
     val query: String = "",
     val newPlaylistTitle: String = "",
+    val newVisibility: String = "PUBLIC",
+    val newEditLicense: String = "EVERYONE",
     val playlistTitle: String = "",
+    val inviteUserId: String = "",
     val playlists: List<PlaylistResponse> = emptyList(),
     val tracks: List<TrackResponse> = emptyList(),
     val selectedPlaylistId: String? = null,
@@ -50,6 +53,18 @@ class PlaylistViewModel(
 
     fun onPlaylistTitleChange(value: String) {
         state = state.copy(playlistTitle = value, error = "", message = "")
+    }
+
+    fun onNewVisibilityChange(value: String) {
+        state = state.copy(newVisibility = value, error = "", message = "")
+    }
+
+    fun onNewEditLicenseChange(value: String) {
+        state = state.copy(newEditLicense = value, error = "", message = "")
+    }
+
+    fun onInviteUserIdChange(value: String) {
+        state = state.copy(inviteUserId = value, error = "", message = "")
     }
 
     fun load() {
@@ -83,7 +98,11 @@ class PlaylistViewModel(
         viewModelScope.launch {
             state = state.copy(isWorking = true, error = "", message = "")
             try {
-                val playlist = repository.create(title)
+                val playlist = repository.create(
+                    title = title,
+                    visibility = state.newVisibility,
+                    editLicense = state.newEditLicense,
+                )
                 state = state.copy(
                     isWorking = false,
                     newPlaylistTitle = "",
@@ -132,7 +151,55 @@ class PlaylistViewModel(
             return
         }
         runAction("Playlist renamed") {
-            repository.update(playlist.id, title, playlist.version)
+            repository.update(
+                playlistId = playlist.id,
+                title = title,
+                visibility = playlist.visibility,
+                editLicense = playlist.editLicense,
+                version = playlist.version,
+            )
+        }
+    }
+
+    fun toggleVisibility() {
+        val playlist = state.playlist ?: return
+        val next = if (playlist.visibility == "PUBLIC") "PRIVATE" else "PUBLIC"
+        runAction("Visibility set to $next") {
+            repository.update(
+                playlistId = playlist.id,
+                title = playlist.title,
+                visibility = next,
+                editLicense = playlist.editLicense,
+                version = playlist.version,
+            )
+        }
+    }
+
+    fun toggleEditLicense() {
+        val playlist = state.playlist ?: return
+        val next = if (playlist.editLicense == "EVERYONE") "INVITED" else "EVERYONE"
+        runAction("Edit license set to $next") {
+            repository.update(
+                playlistId = playlist.id,
+                title = playlist.title,
+                visibility = playlist.visibility,
+                editLicense = next,
+                version = playlist.version,
+            )
+        }
+    }
+
+    fun inviteUser() {
+        val playlist = state.playlist ?: return
+        val userId = state.inviteUserId.trim()
+        if (userId.isBlank()) {
+            state = state.copy(error = "Enter user ID to invite")
+            return
+        }
+        runAction("User invited") {
+            val updated = repository.invite(playlist.id, userId)
+            state = state.copy(inviteUserId = "")
+            updated
         }
     }
 

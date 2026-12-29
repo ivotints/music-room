@@ -88,4 +88,20 @@ class PlaylistController(
         @Valid @RequestBody request: PlaylistTrackMoveRequest,
     ): PlaylistResponse =
         playlistService.moveTrack(principal.userId, id, trackId, request)
+
+    @PostMapping("/{id}/invite/{userId}")
+    fun invite(
+        @AuthenticationPrincipal principal: AuthPrincipal,
+        @PathVariable id: UUID,
+        @PathVariable userId: UUID,
+    ): PlaylistResponse =
+        playlistService.invite(principal.userId, id, userId)
+
+    @DeleteMapping("/{id}/invite/{userId}")
+    fun uninvite(
+        @AuthenticationPrincipal principal: AuthPrincipal,
+        @PathVariable id: UUID,
+        @PathVariable userId: UUID,
+    ): PlaylistResponse =
+        playlistService.uninvite(principal.userId, id, userId)
 }

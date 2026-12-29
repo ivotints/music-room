@@ -51,6 +51,12 @@ class EventWebSocketHandler(
                     subscribe(session, "playlist:$playlistId")
                 }
             }
+            "subscribe.device" -> {
+                val deviceId = root.path("payload").path("deviceId").asText()
+                if (deviceId.isNotBlank()) {
+                    subscribe(session, "device:$deviceId")
+                }
+            }
             "ping" -> session.sendMessage(TextMessage("""{"type":"pong"}"""))
         }
     }
@@ -77,6 +83,8 @@ class EventWebSocketHandler(
                 "event:${channel.substringAfter("musicroom:event:", "")}"
             channel.startsWith("musicroom:playlist:") ->
                 "playlist:${channel.substringAfter("musicroom:playlist:", "")}"
+            channel.startsWith("musicroom:device:") ->
+                "device:${channel.substringAfter("musicroom:device:", "")}"
             else -> ""
         }
         if (subscriptionKey.endsWith(":")) return
