@@ -1,4 +1,4 @@
-.PHONY: help env up up-infra down restart logs ps build test dev-build dev-shell clean check-secrets
+.PHONY: help env up up-infra down restart logs ps build test dev-build dev-shell loadtest clean check-secrets
 
 SHELL := /bin/bash
 
@@ -48,6 +48,9 @@ dev-build: ## Build (or rebuild) the unified dev container image
 
 dev-shell: ## Build dev container if missing and enter interactive shell
 	./scripts/dev-shell.sh
+
+loadtest: ## Run k6 REST + WebSocket ramp-up load test against running stack
+	$(COMPOSE) --profile loadtest run --rm k6 run /scripts/ramp-up.js
 
 clean: ## Stop containers and remove named volumes (deletes DB/Redis data!)
 	$(COMPOSE) --profile dev --profile loadtest down -v

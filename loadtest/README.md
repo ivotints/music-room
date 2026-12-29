@@ -1,19 +1,22 @@
 # Load Testing (Subject V.7 — Ramp-up)
 
-Place `k6` scripts here covering REST and WebSocket across all 3 services:
-- Music Track Vote
-- Music Playlist Editor
-- Music Control Delegation
+`loadtest/ramp-up.js` tests REST endpoints and WebSocket subscriptions across all 3 mandatory services:
+- **Music Track Vote** (`/api/v1/events/{id}/queue`, `/api/v1/events/{id}/vote/{trackId}`)
+- **Music Playlist Editor** (`/api/v1/playlists/{id}`)
+- **Music Control Delegation** (`/api/v1/devices/{id}/playback`, `/api/v1/devices/{id}/playback/command`)
+- **WebSocket** (`/api/v1/ws-tickets`, `/ws?ticket=...`, `subscribe.event`, `subscribe.playlist`, `subscribe.device`, `ping`/`pong`)
 
 ## Running k6
-Inside the Dev Container (`make dev-shell`):
-```bash
-k6 run loadtest/<script>.js
-```
 
-Or via Docker Compose profile:
-```bash
-docker compose --profile loadtest run --rm k6 run /scripts/<script>.js
-```
-
-Record server hardware specs (CPU, RAM, OS/cloud/local) alongside concurrent users, RPS, error rate, and p95/p99 latency for the defense report.
+1. Start the full stack (`postgres`, `redis`, `mailpit`, `backend`, `nginx`):
+   ```bash
+   make up
+   ```
+2. Run the ramp-up load test via Makefile / Docker Compose:
+   ```bash
+   make loadtest
+   ```
+   Or inside the Dev Container (`make dev-shell`):
+   ```bash
+   BASE_URL=http://nginx MAILPIT_URL=http://mailpit:8025 k6 run loadtest/ramp-up.js
+   ```
