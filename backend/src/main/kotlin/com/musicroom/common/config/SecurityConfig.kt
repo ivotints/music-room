@@ -108,13 +108,14 @@ class SecurityConfig(
             .filter { it.isNotEmpty() }
 
         val config = CorsConfiguration().apply {
-            allowedOrigins = origins
+            allowedOriginPatterns = origins
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             allowedHeaders = listOf(
                 "Authorization",
                 "Content-Type",
                 "X-Platform",
                 "X-Device",
+                "X-Device-Model",
                 "X-App-Version",
                 "Idempotency-Key",
             )
